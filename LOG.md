@@ -33,3 +33,11 @@ Append a dated entry after each work session. Record completed work and evidence
 - Verified six reference prices by independently integrating discounted call and put payoffs with SciPy quadrature. The [offline tests](tests/test_analytic.py) use those fixed values with an absolute tolerance of 1e-11 price units. They also cover parity, consistent spot and forward inputs, expiry, zero volatility, a negative forward and invalid inputs.
 - Ran `python -m pytest -q` with Python 3.13.9 and pytest 8.4.2. All 31 tests passed. Built and installed the wheel offline and exercised all three public functions outside the source tree.
 - **Resume at milestone 3.** Implement and finite-difference check delta, gamma, vega, theta and rho, documenting the fixed inputs and units. Then implement implied volatility inversion with Newton iteration, a bracketed Brent fallback and explicit boundary and failure statuses.
+
+## 2026-12-05 — Milestone 3, Greeks and implied volatility
+
+- Implemented delta, gamma, vega, theta and rho for all three analytic pricers. Checked each Greek against centered finite differences at three bump sizes for both calls and puts. The [README](README.md) records the units and what stays fixed when bumping spot, forward, time or rate.
+- Added implied volatility recovery using Newton steps with analytic vega and SciPy’s bracketed Brent solver. Tests exercise small vega, a Newton overshoot, negative forwards, expiry, model price bounds and an unattainable price tolerance.
+- Checked 768 synthetic contracts across three models, both payoff directions, four maturities, four strikes, four volatilities and two rates. The largest absolute repricing error was 9.04e-11 price units or less, within the 1e-10 default. In 79 cases the input price equaled the deterministic payoff at machine precision and the solver returned zero volatility.
+- Ran `python -m pytest -q` with Python 3.13.9, SciPy 1.16.3 and pytest 8.4.2. All 81 tests passed in the checkout and against an installed wheel. The README example recovered 0.24 using Newton iteration.
+- **Resume at milestone 4.** Build a Cox–Ross–Rubinstein lattice with European and American exercise. Check European convergence against the analytic pricer, then test early exercise and Richardson extrapolation across even and odd step counts.
