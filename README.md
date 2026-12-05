@@ -69,3 +69,30 @@ The IV solver uses analytic vega for Newton steps. Small vega, a step outside th
 | `no_convergence` | The solver could not verify a root within the requested price tolerance. |
 
 Only `newton`, `brent` and `zero_volatility` carry a numeric volatility. Boundary checks use the supplied price before applying the solver tolerance. If a quoted price rounds to the deterministic payoff, the quote has lost the information needed to recover a positive volatility.
+
+## American exercise on a binomial tree
+
+`crr_price` uses the same spot, dividend yield, volatility and time conventions as `black_scholes`. With American exercise, each node takes the larger of the immediate payoff and the discounted expected value of continuing. Pass `exercise="european"` to allow exercise only at expiry.
+
+```python
+from options_pricing import crr_price
+
+price = crr_price("put", spot=100, strike=100, time=1, volatility=0.25,
+                  rate=0.075, dividend_yield=0.05, steps=512, extrapolate=True)
+print(round(price, 6))  # 8.584941 per unit
+```
+
+`steps=N` gives a raw N-step price by default. With `extrapolate=True`, the pricer also computes a fine tree with M = 2N for even N and M = 2N + 1 for odd N. It estimates the limit as `V_M + (V_M − V_N) × N / (M − N)`. Preserving parity keeps an at-the-money strike aligned the same way on both grids. Strike alignment at other spots can still change, so extrapolation can vary with the chosen grids.
+
+For the example above, the published fixed-point exercise premium is 0.36711123 per unit. Adding the European put value of 8.21782460 gives a reference price of **8.58493583**. Both final extrapolated prices pass the absolute tolerance of **0.0001**. Each raw value below uses the same fine grid as the extrapolated value alongside it. [Andersen, Lake and Offengenden benchmark in QuantLib](https://github.com/lballabio/QuantLib/blob/master/test-suite/americanoption.cpp#L1980-L2053)
+
+| Coarse → fine steps | Raw fine price | Extrapolated price | Extrapolated minus reference |
+| --- | ---: | ---: | ---: |
+| 127 → 255 | 8.59355011 | 8.58493436 | −0.00000147 |
+| 255 → 511 | 8.58926382 | 8.58499428 | +0.00005845 |
+| 511 → 1023 | 8.58710036 | 8.58494112 | +0.00000529 |
+| 128 → 256 | 8.57977791 | 8.58492046 | −0.00001537 |
+| 256 → 512 | 8.58238501 | 8.58499211 | +0.00005628 |
+| 512 → 1024 | 8.58366278 | 8.58494055 | +0.00000472 |
+
+The extrapolated American price is bounded below by both immediate exercise and the analytic European price. Its upper bound is the larger of spot and discounted spot for a call, or strike and discounted strike for a put. Extrapolated European prices use discounted intrinsic and discounted spot or strike as bounds. A tree with a transition probability outside [0, 1] raises `ValueError` and requires more steps. At zero volatility the pricer checks the deterministic payoff at expiry and, for American exercise, today and any interior maximum.

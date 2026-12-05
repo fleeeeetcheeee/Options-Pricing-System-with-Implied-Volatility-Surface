@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "European option pricing and SPX implied volatility analysis"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["scipy>=1.8"]
+dependencies = ["numpy>=1.21", "scipy>=1.8"]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]

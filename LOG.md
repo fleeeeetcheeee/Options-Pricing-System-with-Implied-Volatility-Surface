@@ -41,3 +41,10 @@ Append a dated entry after each work session. Record completed work and evidence
 - Checked 768 synthetic contracts across three models, both payoff directions, four maturities, four strikes, four volatilities and two rates. The largest absolute repricing error was 9.04e-11 price units or less, within the 1e-10 default. In 79 cases the input price equaled the deterministic payoff at machine precision and the solver returned zero volatility.
 - Ran `python -m pytest -q` with Python 3.13.9, SciPy 1.16.3 and pytest 8.4.2. All 81 tests passed in the checkout and against an installed wheel. The README example recovered 0.24 using Newton iteration.
 - **Resume at milestone 4.** Build a Cox–Ross–Rubinstein lattice with European and American exercise. Check European convergence against the analytic pricer, then test early exercise and Richardson extrapolation across even and odd step counts.
+
+## 2026-12-05 — Milestone 4, American exercise on a lattice
+
+- Added `crr_price` for European and American calls and puts with continuous dividend yield. The tree compares continuation and immediate exercise at each American node. The [README](README.md#american-exercise-on-a-binomial-tree) documents the extrapolation formula, price bounds and odd/even convergence results.
+- Verified European convergence against Black–Scholes and confirmed that the raw American and European trees agree for a non-dividend-paying call at a positive rate. For the independent American put benchmark of 8.58493583, the 512 → 1024 step extrapolation gave 8.58494055. Both the odd and even refinements met the 0.0001 absolute tolerance. [QuantLib fixed-point benchmark](https://github.com/lballabio/QuantLib/blob/master/test-suite/americanoption.cpp#L1980-L2053)
+- All 105 tests passed with Python 3.13.9 in the checkout and against an installed wheel. The installed package reproduced the README example. A separate recursive enumeration of 96 small trees agreed with the raw lattice to within 7e-14 price units.
+- **Resume at milestone 5.** Implement seeded European payoff simulation and compare pseudorandom and scrambled Sobol estimates against Black–Scholes at equal payoff counts.
