@@ -25,3 +25,11 @@ Append a dated entry after each work session. Record completed work and evidence
 - **Verification.** Replayed the SQLite inventory and compared it byte-for-byte with the recorded CSV. An independent Python pass checked contract counts, usable pairs, strike extrema, and all three forward-side counts for every group.
 - **Limitation.** This historical file identifies the EOD session only. Exact quote times and freshness are unavailable. The snapshot record distinguishes the 16:00 EDT valuation convention from observed timestamps.
 - **Resume at milestone 2.** Add package metadata and implement the European reference pricers and their parity, deterministic-payoff, and model-equivalence tests.
+
+## 2026-12-05 — Milestone 2, analytic reference prices
+
+- Rechecked the daily SPX input SHA-256 and replayed the SQLite inventory. The output matched the recorded CSV byte for byte.
+- Packaged Black–Scholes with continuous dividend yield, Black–76 and Bachelier. The [README](README.md) gives the installation command, units and a worked call price.
+- Verified six reference prices by independently integrating discounted call and put payoffs with SciPy quadrature. The [offline tests](tests/test_analytic.py) use those fixed values with an absolute tolerance of 1e-11 price units. They also cover parity, consistent spot and forward inputs, expiry, zero volatility, a negative forward and invalid inputs.
+- Ran `python -m pytest -q` with Python 3.13.9 and pytest 8.4.2. All 31 tests passed. Built and installed the wheel offline and exercised all three public functions outside the source tree.
+- **Resume at milestone 3.** Implement and finite-difference check delta, gamma, vega, theta and rho, documenting the fixed inputs and units. Then implement implied volatility inversion with Newton iteration, a bracketed Brent fallback and explicit boundary and failure statuses.
