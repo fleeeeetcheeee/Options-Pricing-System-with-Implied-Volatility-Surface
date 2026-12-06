@@ -1,0 +1,44 @@
+{
+  "date": "2022-07-01",
+  "source_sha256": "00a1c5086256ac6d66fc07f0045e755904fc240dbb29f90f9245ee5142c51ab2",
+  "archive_sha256": "8517b069f4d41e44f950dc79a3cdab694359b0fae91664190011e39dd8e48b76",
+  "valuation": "2022-07-01T16:00:00-04:00",
+  "treasury_percent": [
+    1.27,
+    1.73,
+    2.79,
+    2.84,
+    2.88,
+    2.88,
+    3.11
+  ],
+  "max_relative_spread": 0.5,
+  "iv_price_tolerance": 1e-08,
+  "input_rows": 34898,
+  "row_outcomes": {
+    "other_root": 15346,
+    "invalid_contract": 0,
+    "expired": 510,
+    "duplicate": 0,
+    "invalid_quote": 771,
+    "crossed": 0,
+    "wide": 470,
+    "no_forward": 0,
+    "itm": 9513,
+    "failed_repricing": 0,
+    "accepted": 8288
+  },
+  "solver_status": {
+    "brent": 1882,
+    "newton": 6406
+  },
+  "max_abs_iv_repricing_error": 9.959293834072014e-09,
+  "outside_fit_domain": 2094,
+  "fitted_quotes": 6194,
+  "fitted_expiries": 50,
+  "inside_bid_ask": 1790,
+  "optimizer": {
+    "objective": 1.1901788661262493,
+    "iterations": 71
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "grid": {
+    "maturities": 197,
+    "strike_points": 161,
+    "time_min": 0.010958904109589041,
+    "time_max": 4.467865296803653,
+    "k_min": -0.25,
+    "k_max": 0.15,
+    "strike_min": 2977.096595774088,
+    "strike_max": 4794.847647315827
+  },
+  "checks": {
+    "atm_order": {
+      "min_margin": 0.00010251176495562099,
+      "tolerance": 0.0,
+      "violations": 0,
+      "location": {
+        "time": 0.21021689497716894,
+        "next_time": 0.21095890410958903
+      }
+    },
+    "calendar_derivative_lower": {
+      "min_margin": 0.6315698096942429,
+      "tolerance": 0.0,
+      "violations": 0,
+      "location": {
+        "theta": 0.19120065763692878
+      }
+    },
+    "calendar_derivative_upper": {
+      "min_margin": 1.2531080212748036,
+      "tolerance": 0.0,
+      "violations": 0,
+      "location": {
+        "theta": 0.0002626677985946757
+      }
+    },
+    "wing_slope": {
+      "min_margin": 3.2065230305740533,
+      "tolerance": 0.0,
+      "violations": 0,
+      "location": {
+        "theta": 0.19120065763692878
+      }
+    },
+    "butterfly_curvature": {
+      "min_margin": 2.1112551251407705,
+      "tolerance": 0.0,
+      "violations": 0,
+      "location": {
+        "theta": 0.19120065763692878
+      }
+    },
+    "decreasing_calls": {
+      "min_margin": 6.347893348517538e-41,
+      "tolerance": 1e-10,
+      "violations": 0,
+      "location": {
+        "time": 0.010958904109589041,
+        "k": 0.14750000000000002,
+        "strike": 4430.492168199529
+      }
+    },
+    "convex_calls": {
+      "min_margin": -1.2867484855405564e-13,
+      "tolerance": 1e-10,
+      "violations": 0,
+      "location": {
+        "time": 0.010958904109589041,
+        "k": -0.245,
+        "strike": 2992.205308180656
+      }
+    },
+    "calendar": {
+      "min_margin": 1.3424874701622167e-05,
+      "tolerance": 1e-12,
+      "violations": 0,
+      "location": {
+        "time": 0.03561643835616438,
+        "next_time": 0.03611586757990867,
+        "k": 0.15,
+        "strike": 4441.456158422218
+      }
+    }
+  },
+  "violations": 0
+}

@@ -1,6 +1,6 @@
 # Options pricing and implied volatility surface
 
-This project uses European option prices as a reference for reconstructing the SPX implied volatility surface. The analytic pricers and the [July 1, 2022 snapshot inventory](reports/2022-07-01/snapshot.md) are available. The [project plan](PLAN.md) tracks the remaining milestones.
+This project uses European option prices as a reference for reconstructing the SPX implied volatility surface. The July 1, 2022 SPX surface is fitted to 6,194 quotes across 50 settlement times. The [fit report](reports/2022-07-01/fit.md) records price errors, market coverage and arbitrage checks. The [project plan](PLAN.md) tracks the remaining milestones.
 
 ## Run the analytic pricers
 
@@ -132,3 +132,27 @@ From an installed checkout, run `python benchmarks/monte_carlo.py`. The example 
 | Sobol | Yes | Yes | +0.0001876 | 0.0000063357 | 0.827 |
 
 On this call the stock control reduced variance for all four sampling configurations. The lowest observed variance came from Sobol with the stock control alone. The fastest median was 0.104 ms for pseudorandom antithetic pairs.
+
+## Replay and query the SPX surface
+
+Install the package as above. From the repository root, place the verified daily CSV and sample archive in `data/raw/` as described in the [snapshot record](reports/2022-07-01/snapshot.md). Run the replay command.
+
+```sh
+python -m options_pricing.report
+```
+
+The command writes the normalized quotes to `data/derived/2022-07-01/chain.csv`, which Git ignores. Each row retains the settlement timestamp, ACT/365F maturity, side, strike, bid, ask, forward, discount, IV, solver status, signed repricing error and fit membership. Aggregate outputs in `reports/2022-07-01/` include the fitted parameters, filter counts, residuals by expiry, and independent arbitrage checks. The checked-in fit can also be queried without the vendor files.
+
+```python
+import json
+from datetime import datetime
+from pathlib import Path
+
+from options_pricing import Surface
+
+surface = Surface(**json.loads(Path("reports/2022-07-01/surface.json").read_text()))
+expiry = datetime.fromisoformat("2022-07-15T09:30:00-04:00")
+print(f"{surface.implied_vol(3800, expiry):.2%}")
+```
+
+The query accepts timezone-aware expiry times, including times between fitted settlements. The [fit report](reports/2022-07-01/fit.md) specifies the valid strike range relative to the interpolated forward and the time conventions.
