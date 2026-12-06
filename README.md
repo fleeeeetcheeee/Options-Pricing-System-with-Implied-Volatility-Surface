@@ -96,3 +96,39 @@ For the example above, the published fixed-point exercise premium is 0.36711123 
 | 512 → 1024 | 8.58366278 | 8.58494055 | +0.00000472 |
 
 The extrapolated American price is bounded below by both immediate exercise and the analytic European price. Its upper bound is the larger of spot and discounted spot for a call, or strike and discounted strike for a put. Extrapolated European prices use discounted intrinsic and discounted spot or strike as bounds. A tree with a transition probability outside [0, 1] raises `ValueError` and requires more steps. At zero volatility the pricer checks the deterministic payoff at expiry and, for American exercise, today and any interior maximum.
+
+## European Monte Carlo pricing
+
+`monte_carlo_price` draws the terminal stock price directly from the Black–Scholes distribution. It returns the discounted price per unit and an estimated standard error in the same units. The seed reproduces both values in the same software environment. Numba compiles the loop that computes discounted payoffs and controls.
+
+```python
+from options_pricing import monte_carlo_price
+
+estimate = monte_carlo_price("call", spot=100, strike=105, time=0.75, volatility=0.24,
+                             rate=0.05, dividend_yield=0.02, method="sobol",
+                             payoffs=16384, seed=7, control_variate=True)
+print(estimate.price, estimate.standard_error)
+```
+
+- **Pseudorandom sampling** (`method="pseudo"`) draws independent standard normals. With `antithetic=True`, each draw prices both `z` and `−z`. The average of that pair counts as one observation when computing standard error.
+- **Scrambled Sobol sampling** (`method="sobol"`) uses eight independently seeded scrambles. Each gets an equal, power-of-two number of normal draws. Standard error is the sample standard deviation of the production scramble means divided by the square root of their count. [SciPy Sobol documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.qmc.Sobol.html)
+- **Stock control variate** (`control_variate=True`) subtracts a fitted multiple of the discounted terminal stock’s deviation from its known mean, `spot × exp(−dividend_yield × time)`. An independent pilot fits the coefficient on paths or pair averages and uses one eighth of the budget, rounded down. For Sobol this consumes one scramble and leaves seven for pricing. A constant pilot control gives a coefficient of zero.
+
+`payoffs` includes both legs of every pair and all pilot evaluations. Allow at least two independent observations for pseudorandom sampling. Sobol requires a power-of-two count of at least eight draws or pairs. The control requires at least 16 draws or pairs. Expired contracts, zero volatility, zero spot, and zero strike use their analytic value and return zero sampling error.
+
+### Equal-budget comparison
+
+From an installed checkout, run `python benchmarks/monte_carlo.py`. The example above has a Black–Scholes value of **7.015989430**. Each row uses 32 independently seeded runs of 16,384 total payoffs. Mean error is the average simulated price minus Black–Scholes. Variance is the sample variance of the 32 prices. Median wall time covers sampling and pricing after a separate warm-up and varies by machine.
+
+| Method | Antithetic | Control | Mean error | Run variance | Warm median (ms) |
+| --- | --- | --- | ---: | ---: | ---: |
+| Pseudorandom | No | No | −0.0090717 | 0.0081588 | 0.157 |
+| Pseudorandom | No | Yes | +0.0025044 | 0.0027587 | 0.166 |
+| Pseudorandom | Yes | No | −0.0406587 | 0.0059543 | 0.104 |
+| Pseudorandom | Yes | Yes | −0.0020127 | 0.00041958 | 0.113 |
+| Sobol | No | No | +0.0000306 | 0.0000050527 | 0.883 |
+| Sobol | No | Yes | +0.0000038 | 0.0000012078 | 0.893 |
+| Sobol | Yes | No | −0.0003045 | 0.0000077860 | 0.827 |
+| Sobol | Yes | Yes | +0.0001876 | 0.0000063357 | 0.827 |
+
+On this call the stock control reduced variance for all four sampling configurations. The lowest observed variance came from Sobol with the stock control alone. The fastest median was 0.104 ms for pseudorandom antithetic pairs.
