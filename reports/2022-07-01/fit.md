@@ -41,3 +41,21 @@ Parameter bounds are −0.999 ≤ ρ ≤ 0.999, 0.001 ≤ η ≤ 4, 0 ≤ γ ≤
 The calendar derivative ratio ∂(θφ)/∂θ divided by φ equals (1−γ)/(1+θ). Its range and the ordered ATM knots satisfy the calendar conditions. For the two butterfly conditions, θφ increases toward η and θφ² attains its maximum at θ = 1−2γ (the limit at zero when γ = 0.5). The optimizer constrains both global maxima multiplied by 1+|ρ| to at most 4−1e-6. A separate checker evaluates the published inequalities over the supported θ interval, including any interior extremum. [Gatheral and Jacquier, Corollary 4.1](https://arxiv.org/pdf/1204.0646)
 
 The grid checker repriced discounted calls at 161 evenly spaced k values, including both edges, at each of 50 expiries and three intermediate times per interval. Across all 197 maturities, the smallest increase in adjacent strike slopes was −1.29e-13 against a tolerance of 1e-10. The smallest calendar increment at fixed k was +1.34e-5 against a tolerance of 1e-12. There were **zero violations beyond tolerance**. The diagnostics give each worst margin and its location. Tests also feed the checker a nonconvex call slice and a pair with crossing total variance. [Grid extent, margins and locations](arbitrage.json)
+
+## Observed downside skew
+
+At all three selected standard SPX AM expiries, out-of-the-money puts had higher implied volatility than calls at the same distance from the forward. For July 15, the downside midpoint IV was 27.03% and the upside was 20.74%. Even using the downside bid and the upside ask leaves a difference of 6.05 volatility points. The midpoint difference was smaller at the two later expiries. On July 1, the market assigned a higher implied volatility to downside exposure at these matched strikes.
+
+![Market IV medians and fitted smiles decline with strike for the July, September and December standard SPX expiries.](smiles.png)
+
+| AM expiry, 2022 | Downside / upside target strikes | Market IV, down / up | Down minus up (vol points) | Bid/ask range (vol points) | SSVI down minus up |
+| --- | --- | --- | ---: | ---: | ---: |
+| July 15 | 3,636.37 / 4,018.82 | 27.03% / 20.74% | +6.29 | +6.05 to +6.52 | +7.18 |
+| September 16 | 3,639.62 / 4,022.41 | 27.13% / 21.65% | +5.48 | +5.39 to +5.57 | +4.77 |
+| December 16 | 3,653.39 / 4,037.62 | 26.48% / 22.30% | +4.18 | +4.06 to +4.31 | +3.89 |
+
+These near-, intermediate- and longer-dated slices use the same settlement convention. Targets are F × exp(−0.05) and F × exp(+0.05) for each expiry’s own forward. We require positive displayed size and restrict the cleaned quotes to spreads at most 10% of midpoint. At each target, we linearly interpolate in log-forward moneyness between the nearest qualifying same-side strikes, with a maximum bracket width of 0.01. Market midpoint, bid and ask IVs each use their own price inversion. The two target strikes are interpolated levels. One volatility point means one percentage point of annualized IV.
+
+The range runs from downside bid IV minus upside ask IV to downside ask IV minus upside bid IV. It measures quoted spread uncertainty with the inferred forward and discount held fixed. Timing, interpolation and forward-estimation uncertainty are additional limitations. The fitted difference is above the market range in July and below it in September and December. The surface captures the direction at all three maturities while missing the measured magnitude.
+
+Market dots show median midpoint IV at the median k of each 0.01-wide bin containing at least three qualifying quotes. The fitted lines span the displayed liquid strike coverage. The diamonds and whiskers show the interpolated market midpoints and bid/ask bounds used in the comparison. The observations come from the HistoricalData.net July 1, 2022 EOD sample. [Full-precision skew measurements](skew.csv)

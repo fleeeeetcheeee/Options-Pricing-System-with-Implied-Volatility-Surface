@@ -17,6 +17,7 @@ import numpy as np
 from .analytic import black76
 from .arbitrage import check_surface
 from .chain import MAX_RELATIVE_SPREAD, NY, PRICE_TOLERANCE, extract_chain
+from .skew import skew_report
 from .surface import fit_surface
 
 
@@ -27,8 +28,8 @@ ARCHIVE_HASH = "8517b069f4d41e44f950dc79a3cdab694359b0fae91664190011e39dd8e48b76
 
 def _write(path, body):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode="w", dir=path.parent, encoding="utf-8", newline="", delete=False) as file:
-        file.write(body)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as file:
+        file.write(body.encode("utf-8") if isinstance(body, str) else body)
     Path(file.name).replace(path)
 
 
@@ -98,11 +99,14 @@ def replay(root=Path(".")):
                     max_abs_iv_repricing_error=max(abs(q.repricing_error) for q in quotes),
                     outside_fit_domain=len(quotes)-len(fit_rows), fitted_quotes=len(fit_rows),
                     fitted_expiries=len(surface.times), inside_bid_ask=inside_total, optimizer=optimizer)
+    skew_rows, figure = skew_report(fit_rows, surface)
     report_dir = root / "reports" / DAY
     _write(root / "data/derived" / DAY / "chain.csv", _csv(chain_rows))
     _write(report_dir / "expiry_fit.csv", _csv(slices))
     for name, payload in (("surface", asdict(surface)), ("arbitrage", checks), ("fit_manifest", manifest)):
         _write(report_dir / f"{name}.json", json.dumps(payload, indent=2, allow_nan=False) + "\n")
+    _write(report_dir / "skew.csv", _csv(skew_rows))
+    _write(report_dir / "smiles.png", figure)
     return manifest
 
 

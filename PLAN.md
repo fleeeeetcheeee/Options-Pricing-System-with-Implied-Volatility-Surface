@@ -6,12 +6,12 @@ Build a Python library for vanilla option pricing, then use it to reconstruct th
 
 | Path | Purpose |
 | --- | --- |
-| `src/options_pricing/` | Installable package. Add `analytic.py`, `greeks.py`, `implied_vol.py`, `lattice.py`, and `monte_carlo.py` as each engine lands. |
-| `src/options_pricing/chain.py`, `surface.py`, `report.py` | Planned modules for quote normalization, constrained calibration, and the replayable SPX analysis. |
+| `src/options_pricing/` | Installable package with analytic, Greek, implied volatility, lattice and Monte Carlo engines. |
+| `src/options_pricing/chain.py`, `surface.py`, `report.py` | Quote normalization, constrained calibration and the replayable SPX analysis. The separate checker and skew measurements are in `arbitrage.py` and `skew.py`. |
 | `tests/` and `tests/fixtures/` | Numerical reference cases, small synthetic chains, and pipeline regression tests that run offline. |
 | `data/raw/` | Local vendor inputs. Preserve the downloaded file and record its checksum. Git ignores the data files. |
 | `reports/` | Dated run manifest, fitted parameters, diagnostics, figures, and interpretation. |
-| `pyproject.toml` | Add package metadata, dependencies, and test configuration with the first executable milestone. |
+| `pyproject.toml` | Package metadata, dependencies and test configuration. |
 | `PLAN.md`, `LOG.md`, `README.md` | Project plan, chronological work log, and finished project explanation, respectively. |
 
 ## Milestones and acceptance checks
@@ -34,10 +34,10 @@ Build a Python library for vanilla option pricing, then use it to reconstruct th
 
   **Pass when** a separate checker verifies the fitted parameter inequalities and checks discounted calls are decreasing and convex in strike and total variance is nondecreasing in maturity at fixed `k`. Include intermediate maturities and the edges of the supported strike range. Report grid extent, tolerances, worst margins, locations, and violation counts. Require zero violations beyond tolerance. Test the checker with a convexity-breaking slice and a calendar-crossing pair.
 
-- [ ] **8. Explain the observed skew and reproduce the run.** Overlay market IVs and fitted smiles at selected expiries. Within liquid strike coverage, compare IV at equal absolute log-forward moneyness on either side of the forward. Report the strikes, expiries, difference in volatility points, and how that difference compares with bid/ask uncertainty. Interpret the sign actually observed. **Pass when** one documented command regenerates the surface, fit diagnostics, arbitrage checks, and skew figure from the recorded input in a clean environment. Write the README with the verified setup, usage, results, and limitations.
+- [x] **8. Explain the observed skew and reproduce the run.** Overlay market IVs and fitted smiles at selected expiries. Within liquid strike coverage, compare IV at equal absolute log-forward moneyness on either side of the forward. Report the strikes, expiries, difference in volatility points, and how that difference compares with bid/ask uncertainty. Interpret the sign actually observed. **Pass when** one documented command regenerates the surface, fit diagnostics, arbitrage checks, and skew figure from the recorded input in a clean environment. Write the README with the verified setup, usage, results, and limitations.
 
 ## Completion record
 
-Close the project in `LOG.md` with the input checksum and date, environment and replay command, test result, and paths to the dated fit report and no-arbitrage diagnostics. Synthetic fixtures support development. The acceptance run requires the observed SPX chain from milestone 1.
+The [completion record](LOG.md#2026-12-06--milestone-8-and-project-completion) records the input checksums, environment, replay command and verification results. The dated [fit and skew report](reports/2022-07-01/fit.md) and [arbitrage diagnostics](reports/2022-07-01/arbitrage.json) contain the results for the observed SPX chain.
 
 The multi-engine scope follows Anurag Patkar’s pricing engine. The analytic reference cases and SPX acceptance run provide independent checks for this implementation. [Quant-Alpha-Pricing-Engine](https://github.com/AnuragPatkar/Quant-Alpha-Pricing-Engine)

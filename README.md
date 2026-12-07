@@ -1,6 +1,10 @@
 # Options pricing and implied volatility surface
 
-This project uses European option prices as a reference for reconstructing the SPX implied volatility surface. The July 1, 2022 SPX surface is fitted to 6,194 quotes across 50 settlement times. The [fit report](reports/2022-07-01/fit.md) records price errors, market coverage and arbitrage checks. The [project plan](PLAN.md) tracks the remaining milestones.
+This Python library prices vanilla options and reconstructs the SPX implied volatility surface from the July 1, 2022 end-of-day book. The fit uses 6,194 quotes across 50 settlement times. Independent checks found zero arbitrage violations beyond tolerance. Only 28.9% of fitted prices fell inside the observed bid/ask spreads.
+
+**Downside implied volatility was higher** for all three standard expiries examined. At equal absolute log-forward moneyness of 0.05, the market gap was **6.29 volatility points** on July 15, **5.48** on September 16 and **4.18** on December 16. Each gap remained positive across its interpolated bid/ask range. The sample covers one historical session and lacks intraday quote timestamps. [Strikes, spread bounds and fit limitations](reports/2022-07-01/fit.md#observed-downside-skew)
+
+![Observed SPX smile medians and fitted SSVI curves for three AM expiries, July 1, 2022.](reports/2022-07-01/smiles.png)
 
 ## Run the analytic pricers
 
@@ -135,13 +139,13 @@ On this call the stock control reduced variance for all four sampling configurat
 
 ## Replay and query the SPX surface
 
-Install the package as above. From the repository root, place the verified daily CSV and sample archive in `data/raw/` as described in the [snapshot record](reports/2022-07-01/snapshot.md). Run the replay command.
+The final clean replay used Python 3.13.9, NumPy 2.3.5, SciPy 1.16.3, Numba 0.62.1 and Matplotlib 3.10.6. Install the package as above. From the repository root, place the verified daily CSV and sample archive in `data/raw/` as described in the [snapshot record](reports/2022-07-01/snapshot.md). Run the replay command.
 
 ```sh
 python -m options_pricing.report
 ```
 
-The command writes the normalized quotes to `data/derived/2022-07-01/chain.csv`, which Git ignores. Each row retains the settlement timestamp, ACT/365F maturity, side, strike, bid, ask, forward, discount, IV, solver status, signed repricing error and fit membership. Aggregate outputs in `reports/2022-07-01/` include the fitted parameters, filter counts, residuals by expiry, and independent arbitrage checks. The checked-in fit can also be queried without the vendor files.
+The command writes the normalized quotes to `data/derived/2022-07-01/chain.csv`, which Git ignores. Each row retains the settlement timestamp, ACT/365F maturity, side, strike, bid, ask, forward, discount, IV, solver status, signed repricing error and fit membership. Aggregate outputs in `reports/2022-07-01/` include the fitted parameters, filter counts, residuals by expiry, independent arbitrage checks, the matched-wing comparison in `skew.csv` and the smile overlay in `smiles.png`. The checked-in fit can also be queried without the vendor files.
 
 ```python
 import json
